@@ -15,6 +15,17 @@
 | 8130-8139 | 空闲 | 供下一个新项目使用 |
 | 18443 | keepraw-gateway | 管理界面、API 和 MCP（老项目，沿用） |
 | 18789 | OpenClaw | Gateway 和 WebUI（现有部署，沿用） |
-| 18881-18900 | keepraw-gateway | HTTPS 代理出口（老项目，沿用；可按 `.env` 对公网开放） |
+| 18790 | OpenClaw | 小组件和 MCP 应用的沙箱（按需启用） |
+| 18791 | OpenClaw | 浏览器控制服务（按需启用） |
+| 18800-18880 | OpenClaw | 浏览器调试（CDP）候选端口，实际分配待确认 |
+| 18881-18900 | keepraw-gateway | HTTPS 代理出口（老项目，沿用，可按 `.env` 对公网开放） |
 | 18981-19000 | keepraw-gateway | HTTP 代理出口（可按 `.env` 对公网开放） |
 | 19081-19100 | keepraw-gateway | SOCKS5 代理出口（可按 `.env` 对公网开放） |
+
+## OpenClaw 浏览器端口
+
+OpenClaw 默认从 `18800-18899` 分配浏览器调试端口，其中 `18881-18899` 与 keepraw-gateway 的 HTTPS 代理出口重叠。
+
+同机部署时，在各浏览器配置中将 `cdpPort` 指定为 `18800-18880` 范围内未占用的端口。
+
+参见 [OpenClaw 浏览器端口说明](https://docs.openclaw.ai/tools/browser/configuration#ports-and-reachability)。
