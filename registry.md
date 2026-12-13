@@ -14,6 +14,7 @@
 | 8120-8129 | Keepraw-Credit-Card | 8120 后端，8121 可选 MCP，8122-8129 预留 |
 | 8130-8139 | 空闲 | 供下一个新项目使用 |
 | 18443 | keepraw-gateway | 管理界面、API 和 MCP（老项目，沿用） |
+| 18789 | OpenClaw | Gateway 和 WebUI（现有部署，沿用） |
 | 18881-18900 | keepraw-gateway | HTTPS 代理出口（老项目，沿用；可按 `.env` 对公网开放） |
 | 18981-19000 | keepraw-gateway | HTTP 代理出口（可按 `.env` 对公网开放） |
 | 19081-19100 | keepraw-gateway | SOCKS5 代理出口（可按 `.env` 对公网开放） |
