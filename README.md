@@ -22,7 +22,7 @@ sudo bash bootstrap.sh
 | [`compose.yaml`](templates/compose.yaml) | 使用 Docker 的项目按登记的端口设置映射。 |
 | [`site.caddy`](templates/site.caddy) | 复制到 `deploy/site.caddy`，填写域名和端口。由安装脚本生成站点配置的项目不复制此文件。 |
 
-最后按项目 `DEPLOY.md` 中的“首次部署”步骤上线。
+Magpie 的原生部署由 ops 脚本管理，见 [DEPLOY-magpie.md](DEPLOY-magpie.md)。
 
 ## 变更部署
 
