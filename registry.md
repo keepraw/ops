@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 8000 | hostloc-archive | 应用（老项目，沿用） |
 | 8100-8109 | bit | 8100 是 Vaultwarden 后端，其余预留 |
-| 8110-8119 | loon-vps-cleaner | 8110 是 Registry，其余预留 |
+| 8110-8119 | keepraw-rules | 8110 是 Registry，其余预留 |
 | 8120-8129 | Keepraw-Credit-Card | 8120 后端，8121 可选 MCP，8122-8129 预留 |
 | 8130-8139 | magpie | 8130 Web/API，8131 Gateway，8132-8139 预留 |
 | 8140-8149 | keepraw-download | 8140 是 AriaNg，8141 是 Aria2 RPC，其余预留 |
