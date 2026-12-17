@@ -4,7 +4,10 @@
 # 可以重复执行。已有的 Caddyfile 不是 Caddy 安装时的默认内容时，不改它，报错退出。
 set -euo pipefail
 
-[ "$(id -u)" -eq 0 ] || { echo "请用 root 执行：sudo bash $0" >&2; exit 1; }
+if [ "$(id -u)" -ne 0 ]; then
+  echo "请在 root 终端按 README.md 的初始化步骤下载并执行 bash bootstrap.sh。" >&2
+  exit 1
+fi
 . /etc/os-release
 case "$ID" in
   debian | ubuntu) ;;

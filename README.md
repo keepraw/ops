@@ -4,16 +4,18 @@
 
 ## 初始化服务器
 
-在新的 Debian 或 Ubuntu VPS 上运行 [`host/bootstrap.sh`](host/bootstrap.sh)，安装 Docker 和宿主机 Caddy。
+在新的 Debian 或 Ubuntu VPS 上，登录 root 并在自己的家目录运行 [`host/bootstrap.sh`](host/bootstrap.sh)，安装 Docker 和宿主机 Caddy。普通账号没有 sudo 权限时，可用 `su -` 切换到 root 或使用服务商控制台。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/keepraw/ops/main/host/bootstrap.sh -o bootstrap.sh
-sudo bash bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/keepraw/ops/main/host/bootstrap.sh -o bootstrap.sh &&
+  bash bootstrap.sh
 ```
 
 ## 部署新项目
 
-先在[端口登记表](registry.md#端口登记)中找到下一段空闲端口，填上项目名和用途。再从 [`templates/`](templates/) 复制适用的文件到项目仓库。
+先确定[谁运行服务、谁能读写数据](DEPLOY-STANDARD.md#账号与文件权限)。root 管理系统，日常任务默认使用普通账号。个人上传可以复用该账号的 [rclone 授权](DEPLOY-STANDARD.md#rclone-与外部凭据)，敏感备份使用独立凭据。
+
+在[端口登记表](registry.md#端口登记)中找到下一段空闲端口，填上项目名和用途。再从 [`templates/`](templates/) 复制适用的文件到项目仓库。
 
 | 模板 | 用法 |
 | --- | --- |
@@ -26,11 +28,11 @@ sudo bash bootstrap.sh
 
 ## 变更部署
 
-更换端口、更改域名或下线时，同步更新项目的 `DEPLOY.md`。端口分配有变动时，一并更新 [`registry.md`](registry.md)。
+升级沿用原运行账号和配置。已有 Magpie、OpenClaw 等[用户服务](DEPLOY-STANDARD.md#8-不使用-docker-的项目)无需重装。更换账号、端口、域名或下线时，同步更新项目的 `DEPLOY.md`。端口分配有变动时，一并更新 [`registry.md`](registry.md)。
 
 ## 核对服务器配置
 
-将只读脚本 [`host/audit.sh`](host/audit.sh) 下载到服务器，执行 `sudo bash audit.sh`。对照各项目的 `DEPLOY.md` 和端口登记表，核对容器、监听端口和 Caddy 站点。
+将只读脚本 [`host/audit.sh`](host/audit.sh) 下载到服务器，在 root 终端执行 `bash audit.sh`。对照各项目的 `DEPLOY.md` 和端口登记表，核对容器、监听端口和 Caddy 站点。用户服务另在运行账号下用 `systemctl --user` 检查。
 
 ## 同步工程规则
 
