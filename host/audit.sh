@@ -7,13 +7,14 @@ section() { printf '\n== %s ==\n' "$1"; }
 
 section "机器"
 hostname
+# shellcheck source=/dev/null
 . /etc/os-release && echo "$PRETTY_NAME"
 ip -o -4 addr show scope global 2> /dev/null | awk '{print $2, $4}'
 
-section "监听端口（标 PUBLIC 的对公网开放）"
+section "监听端口（非回环监听还需核对防火墙）"
 ss -H -ltnup 2> /dev/null | awk '{
   addr = $5; proc = $7
-  scope = (addr ~ /^127\.|^\[::1\]/) ? "local " : "PUBLIC"
+  scope = (addr ~ /^127\.|^\[::1\]/) ? "local " : "非回环"
   print scope, $1, addr, proc
 }' | sort -u
 
@@ -37,12 +38,23 @@ for name in caddy nginx apache2 haproxy; do
 done
 if [ -f /etc/caddy/Caddyfile ]; then
   echo "--- /etc/caddy/Caddyfile"
-  grep -v '^[[:space:]]*$' /etc/caddy/Caddyfile
-  echo "--- /etc/caddy 下的站点文件及其域名"
-  find /etc/caddy -name '*.caddy' -type f 2> /dev/null | sort | while read -r file; do
-    printf '%s: %s\n' "$file" "$(grep -m1 -E '^[^[:space:]#{].*\{' "$file" | sed 's/[[:space:]]*{.*//')"
-  done
+  if [[ $(sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' /etc/caddy/Caddyfile) == 'import sites/*.caddy' ]]; then
+    echo '主配置仅导入项目站点'
+  else
+    echo '主配置需人工核对，省略内容'
+  fi
+  echo "--- 站点文件权限"
+  find /etc/caddy/sites -maxdepth 1 -name '*.caddy' -printf '%m %u:%g %f\n' 2>/dev/null
 fi
+
+section "部署配置权限（仅元数据）"
+find /opt -mindepth 2 -maxdepth 2 -name .env -printf '%m %u:%g %p\n' 2>/dev/null
+if (( EUID != 0 )); then
+  section "当前登录账号的用户服务"
+  loginctl show-user "$(id -u)" -p Linger
+  systemctl --user list-units --type=service --state=running --no-legend | awk '{print $1}'
+fi
+
 if [ -d /etc/nginx ]; then
   echo "--- Nginx 的 server_name"
   grep -rhE '^[[:space:]]*server_name' /etc/nginx 2> /dev/null | sort -u

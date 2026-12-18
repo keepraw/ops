@@ -17,10 +17,12 @@
 | 8150-8159 | bililive-deploy | 8150 是 biliLive-tools 后端，其余预留 |
 | 8160-8169 | nezha-deploy | 8160 是哪吒 Dashboard、Web/API、WebSocket、gRPC 和 MCP，其余预留 |
 | 8170-8179 | 空闲 | 供下一个新项目使用 |
+| 14326 | magpie | magpie-bun 曾使用的回环端口，用途及是否固定待确认，不作为新分配 |
 | 18443 | keepraw-gateway | 管理界面、API 和 MCP（老项目，沿用） |
 | 18789 | OpenClaw | Gateway 和 WebUI（现有部署，沿用） |
 | 18790 | OpenClaw | 小组件和 MCP 应用的沙箱（按需启用） |
 | 18791 | OpenClaw | 浏览器控制服务（按需启用） |
+| 18799 | OpenClaw | 浏览器扩展中继候选端口，见 OpenClaw 2026.12.10 的 `dist/extensions/browser/relay-daemon-entry.js`（DEFAULT_RELAY_PORT） |
 | 18800-18880 | OpenClaw | 浏览器调试（CDP）候选端口，实际分配待确认 |
 | 18881-18900 | keepraw-gateway | HTTPS 代理出口（老项目，沿用，可按 `.env` 对公网开放） |
 | 18981-19000 | keepraw-gateway | HTTP 代理出口（可按 `.env` 对公网开放） |
