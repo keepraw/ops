@@ -11,6 +11,8 @@ curl -fsSL https://raw.githubusercontent.com/keepraw/ops/main/host/bootstrap.sh 
   bash bootstrap.sh
 ```
 
+只部署原生服务时用 `bash bootstrap.sh --caddy-only`，跳过 Docker 安装、检查与启用。两种方式都准备 Git、Python 3 和 iproute2。已有 Docker 缺少 Compose 插件时，默认模式停止并提示管理员补齐。
+
 ## 部署新项目
 
 先确定[谁运行服务、谁能读写数据](DEPLOY-STANDARD.md#账号与文件权限)。root 管理系统，日常任务默认使用普通账号。个人上传可以复用该账号的 [rclone 授权](DEPLOY-STANDARD.md#rclone-与外部凭据)，敏感备份使用独立凭据。
