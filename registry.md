@@ -4,11 +4,10 @@
 
 ## 端口登记
 
-按[部署规范第 3 节](DEPLOY-STANDARD.md#3-端口)，每个新项目分配 10 个连续端口，只绑定 `127.0.0.1`。端口号在所有项目间保持唯一，便于日后把项目迁到同一台服务器。
+按[部署规范第 3 节](DEPLOY-STANDARD.md#3-端口)，有本机监听的新项目分配 10 个连续端口，只绑定 `127.0.0.1`。端口号在所有项目间保持唯一，便于日后把项目迁到同一台服务器。
 
 | 端口 | 项目 | 用途 |
 | --- | --- | --- |
-| 8000 | hostloc-archive | 应用（老项目，沿用） |
 | 8100-8109 | bit | 8100 是 Vaultwarden 后端，其余预留 |
 | 8110-8119 | keepraw-rules | 8110 是 Registry，其余预留 |
 | 8120-8129 | Keepraw-Credit-Card | 8120 后端，8121 可选 MCP，8122-8129 预留 |
@@ -24,9 +23,9 @@
 | 18791 | OpenClaw | 浏览器控制服务（按需启用） |
 | 18799 | OpenClaw | 浏览器扩展中继候选端口，见 OpenClaw 2026.12.10 的 `dist/extensions/browser/relay-daemon-entry.js`（DEFAULT_RELAY_PORT） |
 | 18800-18880 | OpenClaw | 浏览器调试（CDP）候选端口，实际分配待确认 |
-| 18881-18900 | keepraw-gateway | HTTPS 代理出口（老项目，沿用，可按 `.env` 对公网开放） |
-| 18981-19000 | keepraw-gateway | HTTP 代理出口（可按 `.env` 对公网开放） |
-| 19081-19100 | keepraw-gateway | SOCKS5 代理出口（可按 `.env` 对公网开放） |
+| 18881-18900 | keepraw-gateway | HTTPS 代理出口 |
+| 18981-19000 | keepraw-gateway | HTTP 代理出口 |
+| 19081-19100 | keepraw-gateway | SOCKS5 代理出口 |
 
 ## OpenClaw 浏览器端口
 

@@ -1,4 +1,4 @@
-name: myproject
+name: <项目名>
 
 services:
   app:
@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "127.0.0.1:8100:8000"
+      - "127.0.0.1:<本机端口>:<容器端口>"
     volumes:
       - ./data:/data
     logging:
