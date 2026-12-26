@@ -22,6 +22,7 @@ case "$ID" in
   *) echo "只支持 Debian 和 Ubuntu，当前是 $ID。" >&2; exit 1 ;;
 esac
 
+umask 022
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq ca-certificates curl gnupg git python3 iproute2
@@ -56,24 +57,68 @@ if [[ -L /etc/caddy || -L $MAIN || -L /etc/caddy/sites || ! -f $MAIN || ! -r $MA
   echo "请先核对 Caddy 目录和主配置文件。" >&2
   exit 1
 fi
-mkdir -p /etc/caddy/sites
 current=$(sed '/^[[:space:]]*#/d' "$MAIN" | tr -d '[:space:]')
-if [ "$current" = "$(printf '%s' "$WANT" | tr -d '[:space:]')" ]; then
-  :
-elif [ -z "$current" ] || [ "$current" = ':80{root*/usr/share/caddyfile_server}' ]; then
-  printf '%s\n' "$WANT" > "$MAIN"
-else
+replace=0
+if [[ -z $current || $current == ':80{root*/usr/share/caddyfile_server}' ]]; then
+  replace=1
+elif [[ $current != "${WANT// /}" ]]; then
   echo "$MAIN 已有自定义内容，没有改动。" >&2
   echo "请把里面的每个站点挪到 /etc/caddy/sites/<项目名>.caddy，再把 $MAIN 改成只有一行：$WANT" >&2
   exit 1
 fi
 
-caddy validate --adapter caddyfile --config "$MAIN"
+service_user=caddy
 if [ -d /run/systemd/system ]; then
-  if (( with_docker )); then systemctl enable -q --now docker; fi
+  service_user=$(systemctl show caddy.service -p User --value)
+  service_user=${service_user:-root}
+fi
+# 空目录允许首次安装。目录不可读时，Caddy 也可能把通配符当作空匹配。
+if [[ ! -d /etc/caddy/sites ]]; then mkdir -m 0755 /etc/caddy/sites; fi
+if ! runuser -u "$service_user" -- test -r /etc/caddy/sites ||
+   ! runuser -u "$service_user" -- test -x /etc/caddy/sites; then
+  echo "请先让 $service_user 可以列出并进入 /etc/caddy/sites，再重新运行。" >&2
+  exit 1
+fi
+
+candidate=$MAIN
+backup=
+rollback=0
+cleanup() {
+  if (( rollback )); then
+    if ! mv -f "$backup" "$MAIN"; then
+      echo "恢复失败，请手动从 $backup 恢复 $MAIN。" >&2
+      return
+    fi
+    echo "已恢复原 $MAIN。" >&2
+    if systemctl is-active -q caddy; then
+      systemctl reload caddy || echo "未能重新加载原配置，请检查 Caddy 服务。" >&2
+    fi
+  fi
+  if [[ $candidate != "$MAIN" ]]; then rm -f "$candidate"; fi
+  if [[ -n $backup ]]; then rm -f "$backup"; fi
+}
+trap cleanup EXIT
+if (( replace )); then
+  # 与主配置同目录，确保相对导入路径一致，并可原子替换。
+  candidate=$(mktemp /etc/caddy/.Caddyfile.new.XXXXXXXX)
+  printf '%s\n' "$WANT" > "$candidate"
+  chmod 0644 "$candidate"
+fi
+runuser -u "$service_user" -- caddy validate --adapter caddyfile --config "$candidate"
+if [ -d /run/systemd/system ] && (( with_docker )); then
+  systemctl enable -q --now docker
+fi
+if (( replace )); then
+  backup=$(mktemp /etc/caddy/.Caddyfile.old.XXXXXXXX)
+  cp -p "$MAIN" "$backup"
+  rollback=1
+  mv -f "$candidate" "$MAIN"
+fi
+if [ -d /run/systemd/system ]; then
   systemctl enable -q --now caddy
   systemctl reload caddy
 fi
+rollback=0
 
 if (( with_docker )); then docker --version; fi
 echo "Caddy：$(caddy version)"

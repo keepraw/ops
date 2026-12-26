@@ -10,6 +10,7 @@
 | 服务器 | 域名指向的主机 |
 | 目录 | `/opt/<项目名>` |
 | 安装与维护 | root 负责系统操作，列出普通账号可执行的命令 |
+| Compose 项目名 | 在 `.env` 设置 `COMPOSE_PROJECT_NAME`，仅用小写字母、数字、短横线或下划线，以小写字母或数字开头。原生项目删掉本行 |
 | 运行方式 | 填写 Compose 服务、systemd 系统单元或用户单元的名称，以及实际运行账号或容器 UID/GID 的确定方式 |
 | 本机端口 | `127.0.0.1:81xx` |
 | 公网端口 | 除 80 和 443 外无其他端口 |
@@ -21,7 +22,7 @@
 ## 首次部署
 
 <!-- 以下示例为 Compose 项目。每组命令写明账号和工作目录。原生项目将部署、升级、恢复和下线命令换成实际步骤。用户服务注明如何选择账号、启用自启及核对 linger。 -->
-<!-- 如果安装脚本负责生成站点配置，将下方 install 命令替换为实际的生成步骤。 -->
+<!-- 如果安装脚本负责生成站点配置，将首次部署和升级中的 install 命令替换为实际的生成步骤。以下示例使用默认的 caddy 服务账号，定制单元按实际账号替换。 -->
 
 首次部署由 root 在管理员控制的目录执行。目标目录应为空或不存在。
 
@@ -31,12 +32,14 @@ git clone https://github.com/<所有者>/<项目名> /opt/<项目名> &&
   install -m 600 .env.example .env
 ```
 
-按说明填写 `.env`。由 root 在项目目录执行以下命令。容器内的运行身份由镜像或 Compose 的 `user` 设置决定。
+按说明填写 `.env`，用 `docker compose ls -a` 核对项目名未占用。由 root 在项目目录执行以下命令。容器内的运行身份由镜像或 Compose 的 `user` 设置决定。
 
 ```bash
 docker compose up -d &&
   install -m 644 deploy/site.caddy /etc/caddy/sites/<项目名>.caddy &&
-  caddy validate --config /etc/caddy/Caddyfile &&
+  runuser -u caddy -- test -r /etc/caddy/sites &&
+  runuser -u caddy -- test -x /etc/caddy/sites &&
+  runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile &&
   systemctl reload caddy
 ```
 
@@ -44,13 +47,21 @@ docker compose up -d &&
 
 ## 升级
 
-先备份，保留原账号、数据和授权。以下示例由 root 执行。如需切换账号，另写停机迁移、验收和回退步骤。
+先备份，记录当前版本和 `docker compose ls -a` 中的项目名。保留原项目名、账号、数据和授权。以下示例由 root 执行。如需切换账号，另写停机迁移、验收和回退步骤。
 
 ```bash
 cd /opt/<项目名> &&
   git pull --ff-only &&
-  docker compose up -d --build
+  docker compose up -d --build &&
+  install -m 644 deploy/site.caddy /etc/caddy/sites/<项目名>.caddy &&
+  runuser -u caddy -- test -r /etc/caddy/sites &&
+  runuser -u caddy -- test -x /etc/caddy/sites &&
+  runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile &&
+  systemctl reload caddy &&
+  curl -fsS --retry 5 --retry-connrefused --max-time 10 https://<域名>/health
 ```
+
+验证、重载或健康检查失败时，恢复升级前的版本和配置，按原端口启动服务，重新复制或生成原站点文件，验证、重载并复查访问。
 
 ## 备份
 
@@ -73,7 +84,9 @@ cd /opt/<项目名> &&
 cd /opt/<项目名> &&
   docker compose down &&
   rm /etc/caddy/sites/<项目名>.caddy &&
-  caddy validate --config /etc/caddy/Caddyfile &&
+  runuser -u caddy -- test -r /etc/caddy/sites &&
+  runuser -u caddy -- test -x /etc/caddy/sites &&
+  runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile &&
   systemctl reload caddy
 ```
 

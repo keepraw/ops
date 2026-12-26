@@ -36,7 +36,7 @@
 
 服务器上只保留 `/etc/caddy/sites/<项目名>.caddy`。项目目录和备份中不留副本，恢复时重新复制或生成。
 
-更新站点文件后，先执行 `caddy validate --config /etc/caddy/Caddyfile`，验证通过后执行 `systemctl reload caddy`。
+升级时同步复制或重新生成站点文件。先确认 Caddy 服务账号能列出并进入站点目录，再以该账号执行 `caddy validate --config /etc/caddy/Caddyfile`，验证通过后由管理员执行 `systemctl reload caddy`。失败时恢复原站点文件，核对后端端口和访问结果。
 
 ## 3. 端口
 
@@ -51,7 +51,7 @@
 ## 4. 目录和命名
 
 - 宿主机上的项目部署目录为 `/opt/<项目名>`。原生用户服务按[第 8 节](#8-不使用-docker-的项目)保留用户目录。
-- Compose 文件命名为 `compose.yaml`，首行写 `name: <项目名>`。
+- Compose 文件命名为 `compose.yaml`，首行用 `name:` 声明本机唯一的项目名。使用模板时在 `.env` 设置 `COMPOSE_PROJECT_NAME`，升级和恢复沿用原名。
 - 不设置 `container_name`，沿用 Compose 默认的容器名 `<项目名>-<服务名>-1`。
 - 镜像必须指定版本号，不使用 `latest`。
 

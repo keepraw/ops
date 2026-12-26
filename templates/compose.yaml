@@ -1,4 +1,4 @@
-name: myproject
+name: "${COMPOSE_PROJECT_NAME:?请在 .env 中设置本机唯一的 Compose 项目名}"
 
 services:
   app:
