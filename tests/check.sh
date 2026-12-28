@@ -37,9 +37,14 @@ cat > "$tmp/bin/stub" <<'STUB'
 echo "${0##*/} $*" >> "$LOG"
 case ${0##*/} in
   id) echo 0 ;;
+  dpkg-query)
+    [[ ${!#} != "${MISSING_PACKAGE:-}" ]] || exit 1
+    printf installed ;;
   apt-get|ip|loginctl|hostname|git|curl) ;;
   ss) [[ ${FAIL_SS:-} != yes ]] ;;
-  docker) [[ $* != *'compose ls'* || ${FAIL_COMPOSE:-} != yes ]] ;;
+  docker)
+    if [[ $* == 'compose version' && ${NO_PLUGIN:-} == yes ]]; then exit 1; fi
+    [[ $* != *'compose ls'* || ${FAIL_COMPOSE:-} != yes ]] ;;
   runuser)
     [[ $1 == -u && $2 == test-user && $3 == -- ]] || exit 1
     shift 3
@@ -55,7 +60,7 @@ case ${0##*/} in
 esac
 STUB
 chmod +x "$tmp/bin/stub"
-for cmd in id apt-get ip loginctl hostname ss docker runuser systemctl curl git; do
+for cmd in id dpkg-query apt-get ip loginctl hostname ss docker runuser systemctl curl git; do
   ln -s stub "$tmp/bin/$cmd"
 done
 export PATH=$tmp/bin:$PATH
@@ -69,15 +74,25 @@ main=$tmp/caddy/Caddyfile
 sites=$tmp/caddy/sites
 printf ':80 {\n root * /usr/share/caddy\n file_server\n}\n' > "$tmp/default"
 cp "$tmp/default" "$main"
-(umask 077; bash "$tmp/bootstrap.sh" --caddy-only)
+(umask 077; MISSING_PACKAGE=git bash "$tmp/bootstrap.sh" --caddy-only)
+grep -Fxq 'apt-get update -qq' "$LOG"
+grep -Fxq 'apt-get install -y -qq --no-remove --no-upgrade git' "$LOG"
+grep -Fxq 'systemctl reload caddy' "$LOG"
 [[ $(stat -c %a "$sites") == 755 ]]
 grep -Fx 'import sites/*.caddy' "$main"
 if grep -q docker "$LOG"; then exit 1; fi
 cp templates/site.caddy "$sites/test.caddy"
+: > "$LOG"
 bash "$tmp/bootstrap.sh"
 grep -q '^docker compose version$' "$LOG"
 grep -q '^systemctl enable -q --now docker$' "$LOG"
-grep -q '^systemctl reload caddy$' "$LOG"
+grep -q '^runuser -u test-user -- caddy validate ' "$LOG"
+if grep -Eq '^apt-get |^systemctl reload caddy$' "$LOG"; then exit 1; fi
+
+: > "$LOG"
+NO_PLUGIN=yes expect_failure bash "$tmp/bootstrap.sh"
+grep -q 'Compose v2' "$tmp/out"
+if grep -Eq '^apt-get |^systemctl enable ' "$LOG"; then exit 1; fi
 
 # 在临时项目里执行升级示例，确认 Caddy 转发到 Compose 更新后的端口。
 mkdir -p "$tmp/app/deploy"
