@@ -15,7 +15,6 @@
 | 8130-8139 | magpie | 8130 Web/API，8131 Gateway，8132-8139 预留 |
 | 8140-8149 | keepraw-download | 8140 是 AriaNg，8141 是 Aria2 RPC，其余预留 |
 | 8150-8159 | bililive-deploy | 8150 是 biliLive-tools 后端，其余预留 |
-| 8160-8169 | nezha-deploy | 8160 是哪吒 Dashboard、Web/API、WebSocket、gRPC 和 MCP，其余预留 |
 | 8170-8179 | oci-pilot | 8170 面板，其余预留 |
 | 14326 | magpie | magpie-bun 曾使用的回环端口，用途及是否固定待确认，不作为新分配 |
 | 18443 | keepraw-gateway | 管理界面、API 和 MCP（老项目，沿用） |
