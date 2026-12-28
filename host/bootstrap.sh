@@ -24,8 +24,20 @@ esac
 
 umask 022
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq ca-certificates curl gnupg git python3 iproute2
+install_missing() {
+  local pkg
+  local -a missing=()
+  for pkg in "$@"; do
+    if [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null) != installed ]]; then
+      missing+=("$pkg")
+    fi
+  done
+  if (( ${#missing[@]} )); then
+    apt-get update -qq
+    apt-get install -y -qq --no-remove --no-upgrade "${missing[@]}"
+  fi
+}
+install_missing ca-certificates curl gnupg git python3 iproute2
 
 if (( with_docker )) && ! command -v docker > /dev/null; then
   install -m 0755 -d /etc/apt/keyrings
@@ -33,8 +45,7 @@ if (( with_docker )) && ! command -v docker > /dev/null; then
   chmod a+r /etc/apt/keyrings/docker.asc
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$ID $VERSION_CODENAME stable" \
     > /etc/apt/sources.list.d/docker.list
-  apt-get update -qq
-  apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-compose-plugin
+  install_missing docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
 
 if (( with_docker )) && ! docker compose version >/dev/null 2>&1; then
@@ -47,8 +58,7 @@ if ! command -v caddy > /dev/null; then
     | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
   curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt \
     > /etc/apt/sources.list.d/caddy-stable.list
-  apt-get update -qq
-  apt-get install -y -qq caddy
+  install_missing caddy
 fi
 
 MAIN=/etc/caddy/Caddyfile
@@ -116,7 +126,7 @@ if (( replace )); then
 fi
 if [ -d /run/systemd/system ]; then
   systemctl enable -q --now caddy
-  systemctl reload caddy
+  if (( replace )); then systemctl reload caddy; fi
 fi
 rollback=0
 
