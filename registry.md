@@ -13,8 +13,7 @@
 | 8120-8129 | Keepraw-Credit-Card | 8120 后端，8121 可选 MCP，8122-8129 预留 |
 | 8130-8139 | magpie | 8130 Web/API，8131 Gateway，8132-8139 预留 |
 | 8140-8149 | keepraw-download | 8140 是 AriaNg，8141 是 Aria2 RPC，其余预留 |
-| 8150-8159 | bililive-deploy | 8150 是 biliLive-tools 后端，其余预留 |
-| 8160-8169 | keepraw-live | 8160 是 Keepraw Live 后端，8161-8169 预留。全新安装使用，旧部署保留原端口 |
+| 8160-8169 | keepraw-live | 8160 是 Keepraw Live 后端，8161-8169 预留 |
 | 8170-8179 | oci-pilot | 8170 面板，其余预留 |
 | 14326 | magpie | magpie-bun 曾使用的回环端口，用途及是否固定待确认，不作为新分配 |
 | 18443 | keepraw-gateway | 管理界面、API 和 MCP（老项目，沿用） |
